@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetinaCare | AI Diabetic Retinopathy Screening</title>
+    <link rel="stylesheet" href="extras.css">
+
+    <style>
+        :root {
+            --navy: #0b1d35;
+            --navy-2: #102b4d;
+            --blue: #2775e7;
+            --blue-light: #eaf3ff;
+            --teal: #13a88a;
+            --red: #e65353;
+            --orange: #e8a126;
+            --text: #172238;
+            --muted: #6e7b90;
+            --border: #e4eaf2;
+            --background: #f5f8fc;
+            --white: #ffffff;
+            --shadow: 0 18px 45px rgba(20, 50, 90, 0.09);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ---------------- Sidebar ---------------- */
+
+        .sidebar {
+            width: 250px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            padding: 22px 16px;
+            color: #d9e6f7;
+            background:
+                radial-gradient(circle at 20% 0%, rgba(65, 145, 255, .18), transparent 28%),
+                linear-gradient(180deg, #08192f, #102d50);
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 3px 8px 27px;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            color: #09203b;
+            font-weight: 900;
+            background: linear-gradient(135deg, #58b2ff, #62e0c2);
+            box-shadow: 0 10px 25px rgba(48, 176, 216, .2);
+        }
+
+        .brand-name {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .brand-name small {
+            display: block;
+            margin-top: 2px;
+            color: #8fa8c7;
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+
+        .nav {
+            display: grid;
+            gap: 5px;
+        }
+
+        .nav-button {
+            width: 100%;
+            padding: 12px 13px;
+            border: 0;
+            border-radius: 10px;
+            color: #aebfd7;
+            background: transparent;
+            text-align: left;
+            transition: .2s ease;
+        }
+
+        .nav-button:hover,
+        .nav-button.active {
+            color: #fff;
+            background: rgba(57, 112, 180, .28);
+        }
+
+        .nav-icon {
+            display: inline-block;
+            width: 24px;
+            margin-right: 5px;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            padding: 13px;
+            border: 1px solid rgba(132, 169, 211, .22);
+            border-radius: 12px;
+            color: #94a9c4;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        /* ---------------- Main layout ---------------- */
+
+        .main {
+            width: calc(100% - 250px);
+            margin-left: 250px;
+        }
+
+        .topbar {
+            height: 70px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 31px;
+            background: rgba(255, 255, 255, .93);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--teal);
+            box-shadow: 0 0 0 5px rgba(19, 168, 138, .10);
+            animation: heartbeat 1.8s infinite;
+        }
+
+        @keyframes heartbeat {
+            50% {
+                box-shadow: 0 0 0 9px rgba(19, 168, 138, 0);
+            }
+        }
+
+        .page {
+            padding: 30px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 21px;
+        }
+
+        .hero h1 {
+            margin: 0 0 7px;
+            font-size: 30px;
+            letter-spacing: -.7px;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .hero-badge {
+            padding: 8px 12px;
+            border: 1px solid #bfe7da;
+            border-radius: 30px;
+            color: #087658;
+            background: #effbf7;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .3px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.38fr) minmax(330px, .82fr);
+            gap: 20px;
+        }
+
+        .card {
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 23px 50px rgba(20, 50, 90, .11);
+        }
+
+        .card + .card {
+            margin-top: 20px;
+        }
+
+        .card-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .card h2 {
+            margin: 0 0 5px;
+            font-size: 16px;
+        }
+
+        .card-subtitle {
+            margin: 0 0 16px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .step-label {
+            color: var(--blue);
+            font-size: 10px;
+            font-weight: 850;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+        }
+
+        /* ---------------- Upload area ---------------- */
+
+        .upload-box {
+            min-height: 360px;
+            position: relative;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border: 2px dashed #c9d7e9;
+            border-radius: 15px;
+            background:
+                linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.55)),
+                repeating-linear-gradient(45deg, #f7faff, #f7faff 10px, #f3f7fc 10px, #f3f7fc 20px);
+            transition: .25s ease;
+        }
+
+        .upload-box.dragging {
+            border-color: var(--blue);
+            background: #edf6ff;
+            transform: scale(1.005);
+        }
+
+        .upload-content {
+            max-width: 390px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .upload-icon {
+            width: 67px;
+            height: 67px;
+            margin: 0 auto 14px;
+            display: grid;
+            place-items: center;
+            border-radius: 21px;
+            color: var(--blue);
+            background: var(--blue-light);
+            font-size: 29px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .upload-content h3 {
+            margin: 0 0 7px;
+            font-size: 17px;
+        }
+
+        .upload-content p {
+            margin: 0 0 16px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .primary-button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 9px;
+            color: white;
+            background: var(--blue);
+            font-size: 12px;
+            font-weight: 750;
+            box-shadow: 0 8px 20px rgba(39, 117, 231, .18);
+            transition: .18s;
+        }
+
+        .primary-button:hover {
+            background: #1760c8;
+            transform: translateY(-1px);
+        }
+
+        .secondary-button {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: #29476b;
+            background: #f6f8fb;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .preview-image {
+            display: none;
+            width: 100%;
+            height: 360px;
+            object-fit: contain;
+            background: #071a2d;
+        }
+
+        .preview-image.visible {
+            display: block;
+        }
+
+        .image-status {
+            display: none;
+            position: absolute;
+            left: 13px;
+            top: 13px;
+            padding: 6px 9px;
+            border-radius: 8px;
+            color: white;
+            background: rgba(7, 26, 45, .82);
+            font-size: 10px;
+            backdrop-filter: blur(8px);
+        }
+
+        .image-status.visible {
+            display: block;
+        }
+
+        .image-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 11px;
+        }
+
+        .tool-button {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #35516f;
+            background: #f8fafc;
+            font-size: 10px;
+        }
+
+        /* ---------------- Quality ---------------- */
+
+        .quality-panel {
+            margin-top: 17px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .quality-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .quality-value {
+            color: var(--teal);
+        }
+
+        .progress {
+            height: 8px;
+            margin: 8px 0 11px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #edf1f6;
+        }
+
+        .progress-fill {
+            width: 87%;
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #2bb38b, #53cbb4);
+            transition: width .8s ease;
+        }
+
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .quality-item {
+            padding: 10px;
+            border-radius: 9px;
+            background: #f7f9fc;
+            font-size: 10px;
+        }
+
+        .quality-item strong {
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .quality-item span {
+            color: var(--teal);
+        }
+
+        /* ---------------- AI result ---------------- */
+
+        .result-card {
+            border-radius: 13px;
+            padding: 15px;
+            border: 1px solid #d6e8fb;
+            background: linear-gradient(135deg, #f2f8ff, #f8fbff);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .result-label {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .severity {
+            margin: 4px 0;
+            color: #145ab7;
+            font-size: 27px;
+            font-weight: 900;
+        }
+
+        .severity-name {
+            color: #5f6e82;
+            font-size: 11px;
+        }
+
+        .referable {
+            color: var(--red);
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+            margin-top: 12px;
+        }
+
+        .metric {
+            padding: 11px;
+            border: 1px solid #edf0f4;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .metric small {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .metric strong {
+            display: block;
+            margin-top: 4px;
+            font-size: 18px;
+        }
+
+        .finding-list {
+            display: grid;
+            gap: 7px;
+            margin-top: 13px;
+        }
+
+        .finding {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 10px;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 10px;
+        }
+
+        .pill {
+            padding: 3px 7px;
+            border-radius: 20px;
+            color: #087658;
+            background: #eaf7f2;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .pill.alert {
+            color: #bd3d38;
+            background: #fff0ee;
+        }
+
+        /* ---------------- Grad CAM ---------------- */
+
+        .gradcam {
+            margin-top: 18px;
+        }
+
+        .heatmap {
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 13px;
+            background:
+                radial-gradient(circle at 63% 43%, rgba(255, 54, 28, .88) 0 7%, transparent 23%),
+                radial-gradient(circle at 49% 57%, rgba(255, 194, 0, .62) 0 13%, transparent 32%),
+                radial-gradient(circle at 36% 40%, rgba(244, 50, 90, .42) 0 5%, transparent 20%),
+                linear-gradient(145deg, #122b3e, #28504b 53%, #101e32);
+        }
+
+        .retina-ring {
+            position: absolute;
+            inset: 22px;
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 50%;
+            transform: scaleX(1.3);
+        }
+
+        .heatmap-label {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            padding: 5px 7px;
+            border-radius: 6px;
+            color: #fff;
+            background: rgba(0,0,0,.5);
+            font-size: 9px;
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .legend-bar {
+            width: 85px;
+            height: 6px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #2e90d1, #f5ce32, #e83b2f);
+        }
+
+        /* ---------------- Pipeline ---------------- */
+
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
+            margin-top: 16px;
+        }
+
+        .pipeline-step {
+            position: relative;
+            padding: 11px 5px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            background: #fff;
+            text-align: center;
+            font-size: 9px;
+            transition: .3s;
+        }
+
+        .pipeline-step strong {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--text);
+            font-size: 10px;
+        }
+
+        .pipeline-step.complete {
+            border-color: #b9e4d7;
+            background: #f0fbf7;
+        }
+
+        .pipeline-step.current {
+            border-color: #a7c9f4;
+            background: #eff6ff;
+            animation: activeStep 1.6s infinite;
+        }
+
+        @keyframes activeStep {
+            50% {
+                box-shadow: 0 0 0 5px rgba(39,117,231,.07);
+            }
+        }
+
+        .pipeline-step:not(:last-child)::after {
+            content: "→";
+            position: absolute;
+            top: 11px;
+            right: -11px;
+            color: #a8b4c3;
+            font-weight: 800;
+            z-index: 2;
+        }
+
+        .confidence-list {
+            margin-top: 12px;
+        }
+
+        .confidence-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 0;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 10px;
+        }
+
+        .confidence-row:last-child {
+            border-bottom: 0;
+        }
+
+        .small-progress {
+            flex: 1;
+            height: 6px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #edf1f6;
+        }
+
+        .small-progress i {
+            display: block;
+            height: 100%;
+            border-radius: 10px;
+            background: #5799ed;
+        }
+
+        /* ---------------- Review & report ---------------- */
+
+        .review-box {
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f7f9fc;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .review-icon {
+            font-size: 27px;
+        }
+
+        .review-success {
+            display: none;
+            margin-top: 9px;
+            color: var(--teal);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .report-box {
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: #455268;
+            background: #fbfcfe;
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .report-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .warning {
+            margin-top: 9px;
+            padding: 9px;
+            border: 1px solid #f0dda9;
+            border-radius: 8px;
+            color: #785b1a;
+            background: #fff9e9;
+            font-size: 9px;
+            line-height: 1.5;
+        }
+
+        /* ---------------- Dashboard ---------------- */
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.visible {
+            display: block;
+        }
+
+        .screening.hidden {
+            display: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .stat-card strong {
+            display: block;
+            margin: 5px 0;
+            font-size: 24px;
+        }
+
+        .stat-card em {
+            color: var(--teal);
+            font-size: 9px;
+            font-style: normal;
+        }
+
+        .capacity {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .capacity-item {
+            display: grid;
+            grid-template-columns: 160px 1fr 55px;
+            align-items: center;
+            gap: 10px;
+            font-size: 10px;
+        }
+
+        .capacity-bar {
+            height: 8px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #edf1f6;
+        }
+
+        .capacity-bar i {
+            display: block;
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #4b91e9, #48b9a3);
+        }
+
+        .table {
+            width: 100%;
+            margin-top: 7px;
+            border-collapse: collapse;
+            font-size: 10px;
+        }
+
+        .table th,
+        .table td {
+            padding: 11px 7px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table th {
+            color: var(--muted);
+            font-size: 8px;
+            text-transform: uppercase;
+        }
+
+        footer {
+            margin-top: 25px;
+            color: #8b96a7;
+            font-size: 9px;
+            text-align: center;
+        }
+
+        /* ---------------- Toast ---------------- */
+
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 50;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: #fff;
+            background: #0d2544;
+            box-shadow: 0 15px 35px rgba(0,0,0,.18);
+            font-size: 10px;
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: .28s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ---------------- Responsive ---------------- */
+
+        @media (max-width: 1000px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .brand-name,
+            .sidebar-footer,
+            .nav-button span:not(.nav-icon) {
+                display: none;
+            }
+
+            .main {
+                width: calc(100% - 70px);
+                margin-left: 70px;
+            }
+
+            .page {
+                padding: 18px;
+            }
+
+            .hero {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .quality-grid,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .pipeline {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .pipeline-step:not(:last-child)::after {
+                display: none;
+            }
+        }
+
+        @media print {
+            .sidebar,
+            .topbar,
+            .image-actions,
+            .primary-button,
+            .secondary-button,
+            .tool-button,
+            .dashboard {
+                display: none !important;
+            }
+
+            .main {
+                width: 100%;
+                margin: 0;
+            }
+
+            .page {
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">◉</div>
+            <div class="brand-name">
+                RetinaCare
+                <small>AI screening platform</small>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <button class="nav-button active" id="screeningNav" onclick="showScreening()">
+                <span class="nav-icon">🩺</span>
+                <span>Screening</span>
+            </button>
+
+            <button class="nav-button" id="dashboardNav" onclick="showDashboard()">
+                <span class="nav-icon">📊</span>
+                <span>Program Dashboard</span>
+            </button>
+
+            <button class="nav-button" onclick="goToReport()">
+                <span class="nav-icon">📄</span>
+                <span>Screening Report</span>
+            </button>
+
+            <button class="nav-button" onclick="goToReview()">
+                <span class="nav-icon">👨‍⚕️</span>
+                <span>Clinical Review</span>
+            </button>
+
+            <button class="nav-button" id="doctorsNav" onclick="showDoctors()">
+                <span class="nav-icon">🧑‍⚕️</span>
+                <span>Specialist Doctors</span>
+            </button>
+
+            <button class="nav-button" id="patientsNav" onclick="showPatients()">
+                <span class="nav-icon">🧾</span>
+                <span>Patients</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>Prototype mode</strong><br>
+            Designed for the SIH diabetic retinopathy screening concept. AI results shown here are simulated.
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="topbar-title">Diabetic Retinopathy Screening</div>
+            <div class="system-status">
+                <span class="status-dot"></span>
+                Screening engine online
+            </div>
+        </header>
+
+        <!-- ================= Screening Page ================= -->
+
+        <section class="page screening" id="screeningPage">
+
+            <div class="hero">
+                <div>
+                    <h1>Retinal Image Analysis</h1>
+                    <p>
+                        A human-friendly AI workflow for early diabetic retinopathy screening.
+                    </p>
+                </div>
+
+                <div class="hero-badge">● HUMAN-IN-THE-LOOP</div>
+            </div>
+
+            <div class="content-grid">
+
+                <!-- Left column -->
+                <div>
+
+                    <section class="card">
+
+                        <div class="card-heading">
+                            <div>
+                                <div class="step-label">Step 01</div>
+                                <h2>Upload & check the retinal image</h2>
+                                <p class="card-subtitle">
+                                    The system first checks whether the image looks like a usable
+                                    fundus photograph before running the screening analysis.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="upload-box" id="uploadBox">
+
+                            <div class="upload-content" id="uploadContent">
+                                <div class="upload-icon">👁</div>
+
+                                <h3>Drop a fundus image here</h3>
+
+                                <p>
+                                    Use a retinal/fundus photograph. For this prototype,
+                                    ordinary photographs are rejected automatically.
+                                </p>
+
+                                <button class="primary-button" onclick="fileInput.click()">
+                                    Choose retinal image
+                                </button>
+
+                                <input
+                                    type="file"
+                                    id="fileInput"
+                                    hidden
+                                    accept="image/jpeg,image/png,image/webp"
+                                >
+                            </div>
+
+                            <img
+                                id="previewImage"
+                                class="preview-image"
+                                alt="Uploaded retinal image"
+                            >
+
+                            <div class="image-status" id="imageStatus">
+                                Fundus image detected
+                            </div>
+                        </div>
+
+                        <div class="image-actions">
+                            <button class="tool-button" onclick="enhanceImage()">
+                                ✨ Adaptive enhancement
+                            </button>
+
+                            <button class="tool-button" onclick="runQualityCheck()">
+                                🔍 Recheck quality
+                            </button>
+
+                            <button class="tool-button" onclick="simulateAnalysis()">
+                                🧠 Run AI analysis
+                            </button>
+
+                            <button class="tool-button" onclick="resetDemo()">
+                                ↺ Reset
+                            </button>
+                        </div>
+
+                        <div class="quality-panel">
+                            <div class="quality-top">
+                                <span>Image quality score</span>
+                                <span class="quality-value" id="qualityValue">
+                                    87% — Gradeable
+                                </span>
+                            </div>
+
+                            <div class="progress">
+                                <div class="progress-fill" id="qualityFill"></div>
+                            </div>
+
+                            <div class="quality-grid">
+                                <div class="quality-item">
+                                    <strong>Focus</strong>
+                                    <span id="focusStatus">Good</span>
+                                </div>
+
+                                <div class="quality-item">
+                                    <strong>Illumination</strong>
+                                    <span id="illuminationStatus">Adequate</span>
+                                </div>
+
+                                <div class="quality-item">
+                                    <strong>Field of view</strong>
+                                    <span id="fovStatus">Adequate</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </section>
+
+                    <!-- Pipeline -->
+                    <section class="card">
+
+                        <div class="step-label">Live workflow</div>
+                        <h2>What the screening engine is doing</h2>
+
+                        <div class="pipeline">
+                            <div class="pipeline-step complete" id="step1">
+                                <strong>01 Acquire</strong>
+                                Image
+                            </div>
+
+                            <div class="pipeline-step complete" id="step2">
+                                <strong>02 Quality</strong>
+                                Gradeability
+                            </div>
+
+                            <div class="pipeline-step current" id="step3">
+                                <strong>03 Analyze</strong>
+                                Lesions
+                            </div>
+
+                            <div class="pipeline-step" id="step4">
+                                <strong>04 Grade</strong>
+                                DR 0–4
+                            </div>
+
+                            <div class="pipeline-step" id="step5">
+                                <strong>05 Review</strong>
+                                Clinician
+                            </div>
+                        </div>
+
+                        <div class="confidence-list">
+                            <div class="confidence-row">
+                                <span>AI confidence</span>
+                                <div class="small-progress"><i style="width:93%"></i></div>
+                                <b>93%</b>
+                            </div>
+
+                            <div class="confidence-row">
+                                <span>Image quality</span>
+                                <div class="small-progress"><i style="width:87%"></i></div>
+                                <b>87%</b>
+                            </div>
+
+                            <div class="confidence-row">
+                                <span>Evidence consistency</span>
+                                <div class="small-progress"><i style="width:91%"></i></div>
+                                <b>91%</b>
+                            </div>
+                        </div>
+
+                    </section>
+
+                    <!-- Report -->
+                    <section class="card" id="reportSection">
+
+                        <div class="step-label">Step 04</div>
+                        <h2>Screening report</h2>
+
+                        <p class="card-subtitle">
+                            A compact report intended to help an ophthalmologist validate
+                            the AI-assisted result quickly.
+                        </p>
+
+                        <div class="report-box">
+
+                            <div class="report-head">
+                                <strong>RetinaCare screening summary</strong>
+                                <span id="reportTime">Ready</span>
+                            </div>
+
+                            <div>
+                                <strong>Image status:</strong>
+                                <span id="reportQuality">Gradeable</span>
+                            </div>
+
+                            <div>
+                                <strong>DR severity:</strong>
+                                Level 2 — Moderate NPDR
+                            </div>
+
+                            <div>
+                                <strong>Referable DR:</strong>
+                                <span class="referable">YES — clinical review required</span>
+                            </div>
+
+                            <div>
+                                <strong>Evidence:</strong>
+                                Microaneurysm candidates, exudate and hemorrhage regions detected.
+                            </div>
+
+                            <div>
+                                <strong>Confidence:</strong> 93% <small>(prototype value)</small>
+                            </div>
+
+                            <div class="warning">
+                                ⚠ This is a technology demonstration, not a medical diagnosis.
+                                Final clinical decisions must be made by a qualified ophthalmologist.
+                            </div>
+                        </div>
+
+                        <button
+                            class="primary-button"
+                            style="margin-top:10px"
+                            onclick="window.print()"
+                        >
+                            🖨 Print / save report
+                        </button>
+
+                    </section>
+
+                </div>
+
+                <!-- Right column -->
+                <div>
+
+                    <section class="card">
+
+                        <div class="step-label">Step 03</div>
+                        <h2>AI clinical findings</h2>
+
+                        <p class="card-subtitle">
+                            The prototype combines lesion evidence with a DR severity prediction.
+                        </p>
+
+                        <div class="result-card">
+
+                            <div class="result-row">
+                                <div>
+                                    <div class="result-label">Predicted severity</div>
+                                    <div class="severity">LEVEL 2</div>
+                                    <div class="severity-name">
+                                        Moderate non-proliferative diabetic retinopathy
+                                    </div>
+                                </div>
+
+                                <div class="referable">
+                                    REFERABLE
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="metric-grid">
+
+                            <div class="metric">
+                                <small>Confidence</small>
+                                <strong>93%</strong>
+                            </div>
+
+                            <div class="metric">
+                                <small>Inference time</small>
+                                <strong>1.8s</strong>
+                            </div>
+
+                            <div class="metric">
+                                <small>Microaneurysms</small>
+                                <strong>6</strong>
+                            </div>
+
+                            <div class="metric">
+                                <small>Referral threshold</small>
+                                <strong>≥ L2</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="finding-list">
+
+                            <div class="finding">
+                                <span>Microaneurysm candidates</span>
+                                <span class="pill alert">Detected</span>
+                            </div>
+
+                            <div class="finding">
+                                <span>Exudates</span>
+                                <span class="pill alert">Detected</span>
+                            </div>
+
+                            <div class="finding">
+                                <span>Hemorrhage</span>
+                                <span class="pill alert">Detected</span>
+                            </div>
+
+                            <div class="finding">
+                                <span>Neovascularization</span>
+                                <span class="pill">Not detected</span>
+                            </div>
+
+                            <div class="finding">
+                                <span>Optic disc / fovea</span>
+                                <span class="pill">Localized</span>
+                            </div>
+
+                        </div>
+
+                        <div class="gradcam">
+
+                            <h2>Explainability — Grad-CAM</h2>
+
+                            <p class="card-subtitle">
+                                Highlighted regions represent where the prototype model
+                                is focusing while making its prediction.
+                            </p>
+
+                            <div class="heatmap">
+                                <div class="retina-ring"></div>
+                                <div class="heatmap-label">
+                                    AI attention • evidence region
+                                </div>
+                            </div>
+
+                            <div class="legend">
+                                Low attention
+                                <span class="legend-bar"></span>
+                                High attention
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- Clinical review -->
+                    <section class="card" id="reviewSection">
+
+                        <div class="step-label">Step 05</div>
+                        <h2>Clinical review</h2>
+
+                        <p class="card-subtitle">
+                            AI supports the clinician. It does not replace the final medical review.
+                        </p>
+
+                        <div class="review-box">
+                            <div class="review-icon">👨‍⚕️</div>
+                            <div>
+                                <strong>Ophthalmologist validation</strong><br>
+                                Review the retinal image, lesion evidence and Grad-CAM
+                                before taking the final action.
+                            </div>
+                        </div>
+
+                        <button
+                            class="primary-button"
+                            style="width:100%;margin-top:10px"
+                            onclick="markReviewed()"
+                        >
+                            ✓ Mark as reviewed
+                        </button>
+
+                        <div class="review-success" id="reviewSuccess">
+                            ✓ Review recorded for this prototype session.
+                        </div>
+
+                    </section>
+
+                </div>
+            </div>
+
+            <footer>
+                RetinaCare AI • SIH prototype • AI-assisted screening concept • Not for clinical diagnosis
+            </footer>
+        </section>
+
+        <!-- ================= Dashboard ================= -->
+
+        <section class="page dashboard" id="dashboardPage">
+
+            <div class="hero">
+                <div>
+                    <h1>District Screening Dashboard</h1>
+                    <p>
+                        A prototype view of the telemedicine workflow and resource capacity.
+                    </p>
+                </div>
+
+                <div class="hero-badge">100,000+ ANNUAL TARGET</div>
+            </div>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <small>Patients screened</small>
+                    <strong>8,420</strong>
+                    <em>+12.4% this month</em>
+                </div>
+
+                <div class="stat-card">
+                    <small>Referable cases</small>
+                    <strong>1,106</strong>
+                    <em>13.1% of screened</em>
+                </div>
+
+                <div class="stat-card">
+                    <small>Average AI inference</small>
+                    <strong>1.8s</strong>
+                    <em>per image</em>
+                </div>
+
+                <div class="stat-card">
+                    <small>Review capacity</small>
+                    <strong>32/hr</strong>
+                    <em>per reviewer</em>
+                </div>
+
+            </div>
+
+            <section class="card" style="margin-top:18px">
+
+                <div class="step-label">Simulink concept</div>
+                <h2>Telemedicine resource simulation</h2>
+
+                <p class="card-subtitle">
+                    The real Simulink model can use measured acquisition rate, bandwidth,
+                    AI throughput and reviewer capacity to find operational bottlenecks.
+                </p>
+
+                <div class="capacity">
+
+                    <div class="capacity-item">
+                        <span>Fundus acquisition</span>
+                        <div class="capacity-bar"><i style="width:48%"></i></div>
+                        <b>45/hr</b>
+                    </div>
+
+                    <div class="capacity-item">
+                        <span>Network upload</span>
+                        <div class="capacity-bar"><i style="width:61%"></i></div>
+                        <b>12 Mbps</b>
+                    </div>
+
+                    <div class="capacity-item">
+                        <span>AI inference</span>
+                        <div class="capacity-bar"><i style="width:24%"></i></div>
+                        <b>2.1k/hr</b>
+                    </div>
+
+                    <div class="capacity-item">
+                        <span>Doctor review</span>
+                        <div class="capacity-bar"><i style="width:82%"></i></div>
+                        <b>32/hr</b>
+                    </div>
+
+                </div>
+
+                <div class="warning">
+                    Current illustrative bottleneck: clinical review capacity.
+                    These values are placeholders for the website prototype and should be
+                    replaced with measurements in the final Simulink model.
+                </div>
+
+            </section>
+
+            <section class="card" style="margin-top:18px">
+
+                <h2>Pipeline queue</h2>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Input</th>
+                            <th>Queue</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Image acquisition</td>
+                            <td>45 images/hr</td>
+                            <td>4</td>
+                            <td><span class="pill">Normal</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>Network transfer</td>
+                            <td>12 Mbps</td>
+                            <td>7</td>
+                            <td><span class="pill">Normal</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>AI processing</td>
+                            <td>2,100 images/hr</td>
+                            <td>0</td>
+                            <td><span class="pill">Normal</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>Clinical review</td>
+                            <td>32 cases/hr</td>
+                            <td>18</td>
+                            <td><span class="pill alert">High queue</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </section>
+
+            <footer>
+                RetinaCare AI • District-level workflow simulation concept
+            </footer>
+
+        </section>
+
+        <!-- ================= Specialist Doctors ================= -->
+
+        <section class="page extra-page" id="doctorsPage">
+
+            <div class="hero">
+                <div>
+                    <h1>Specialist Doctors</h1>
+                    <p>Find a retina specialist and book an in-person or telemedicine consultation.</p>
+                </div>
+                <div class="hero-badge" id="doctorCount">0 specialists</div>
+            </div>
+
+            <div class="toolbar">
+                <input class="input" id="doctorSearch" placeholder="🔍 Search by name, hospital or city (e.g. Ludhiana)">
+                <select class="select" id="doctorSpecialty">
+                    <option value="">All specialties</option>
+                </select>
+                <label class="select" style="display:flex;align-items:center;gap:7px;cursor:pointer">
+                    <input type="checkbox" id="doctorTele"> Telemedicine only
+                </label>
+            </div>
+
+            <div class="doctor-grid" id="doctorGrid">
+                <div class="empty-state">Loading doctors…</div>
+            </div>
+
+            <div class="warning">
+                Doctor profiles shown here are sample data for the prototype. Replace
+                <b>data/doctors.json</b> with real, verified specialists before any real use.
+            </div>
+
+            <footer>RetinaCare AI • Specialist directory • Prototype</footer>
+        </section>
+
+        <!-- ================= Patients ================= -->
+
+        <section class="page extra-page" id="patientsPage">
+
+            <div class="hero">
+                <div>
+                    <h1>Patients</h1>
+                    <p>Register screened patients, track their DR level and refer them to a specialist.</p>
+                </div>
+                <div class="hero-badge">REFERRAL WORKFLOW</div>
+            </div>
+
+            <div class="stats" style="margin-bottom:20px">
+                <div class="stat-card"><small>Total patients</small><strong id="pStatTotal">0</strong><em>registered</em></div>
+                <div class="stat-card"><small>Referable (Level 2+)</small><strong id="pStatReferable">0</strong><em>need specialist</em></div>
+                <div class="stat-card"><small>Pending review</small><strong id="pStatPending">0</strong><em>awaiting doctor</em></div>
+                <div class="stat-card"><small>Appointments</small><strong id="pStatAppts">0</strong><em>booked</em></div>
+            </div>
+
+            <div class="patient-layout">
+
+                <div>
+                    <section class="card">
+                        <h2>Patient records</h2>
+                        <div class="toolbar" style="margin-top:12px">
+                            <input class="input" id="patientSearch" placeholder="🔍 Search name, village or phone">
+                            <select class="select" id="patientFilter">
+                                <option value="">All patients</option>
+                                <option value="referable">Referable (Level 2+)</option>
+                                <option value="pending">Pending review</option>
+                                <option value="referred">Referred</option>
+                            </select>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Diabetes</th>
+                                        <th>DR level</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patientRows"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Recent appointments</h2>
+                        <p class="card-subtitle">Latest bookings made from this website.</p>
+                        <div class="finding-list" id="apptList"></div>
+                    </section>
+                </div>
+
+                <section class="card">
+                    <div class="step-label">New record</div>
+                    <h2>Add patient</h2>
+                    <p class="card-subtitle">Enter the details after screening. Level 2+ is marked “Pending review”.</p>
+
+                    <form id="patientForm" class="form-grid">
+                        <div class="field full"><label>Full name *</label><input class="input" id="pName" required></div>
+                        <div class="field"><label>Age *</label><input class="input" id="pAge" type="number" min="1" max="120" required></div>
+                        <div class="field"><label>Gender</label>
+                            <select class="select" id="pGender"><option>Male</option><option>Female</option><option>Other</option></select>
+                        </div>
+                        <div class="field"><label>Phone</label><input class="input" id="pPhone" type="tel" maxlength="12"></div>
+                        <div class="field"><label>Village / town</label><input class="input" id="pVillage"></div>
+                        <div class="field"><label>Years with diabetes</label><input class="input" id="pYears" type="number" min="0" max="80"></div>
+                        <div class="field"><label>HbA1c (%)</label><input class="input" id="pHba1c" type="number" step="0.1" min="3" max="20"></div>
+                        <div class="field full"><label>DR level (from screening)</label>
+                            <select class="select" id="pLevel">
+                                <option value="0">0 — No DR</option>
+                                <option value="1">1 — Mild NPDR</option>
+                                <option value="2">2 — Moderate NPDR</option>
+                                <option value="3">3 — Severe NPDR</option>
+                                <option value="4">4 — Proliferative DR</option>
+                            </select>
+                        </div>
+                        <div class="field full"><label>Notes</label><textarea class="textarea" id="pNotes"></textarea></div>
+                        <div class="full"><button class="primary-button" style="width:100%" type="submit">+ Add patient</button></div>
+                    </form>
+                </section>
+
+            </div>
+
+            <footer>RetinaCare AI • Patient registry • Prototype data stored in data/patients.json</footer>
+        </section>
+
+    </main>
+</div>
+
+<!-- ================= Booking modal ================= -->
+<div class="modal-backdrop" id="bookingModal">
+    <div class="modal">
+        <div class="step-label">Appointment</div>
+        <h2>Book consultation</h2>
+        <p class="card-subtitle" id="bookDoctorName"></p>
+
+        <form id="bookingForm" class="form-grid">
+            <input type="hidden" id="bookDoctorId">
+            <div class="field full"><label>Existing patient</label>
+                <select class="select" id="bookPatientSelect"></select>
+            </div>
+            <div class="field full"><label>Patient name *</label><input class="input" id="bookPatientName" required></div>
+            <div class="field"><label>Phone</label><input class="input" id="bookPhone" type="tel" maxlength="12"></div>
+            <div class="field"><label>Date *</label><input class="input" id="bookDate" type="date" required></div>
+            <div class="field full"><label>Visit type</label>
+                <select class="select" id="bookMode">
+                    <option>In-person</option>
+                    <option id="bookTelemedOption">Telemedicine</option>
+                </select>
+            </div>
+            <div class="field full"><label>Reason</label><textarea class="textarea" id="bookReason"></textarea></div>
+            <div class="full modal-actions">
+                <button type="button" class="secondary-button" id="bookCancel">Cancel</button>
+                <button type="submit" class="primary-button">Confirm booking</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================= Chatbot ================= -->
+<button class="chat-fab" id="chatFab" aria-label="Open assistant">💬<span class="ping"></span></button>
+
+<div class="chat-panel" id="chatPanel" role="dialog" aria-label="RetinaCare Assistant">
+    <div class="chat-header">
+        <div class="avatar">🤖</div>
+        <div>
+            <div class="chat-title">RetinaCare Assistant</div>
+            <div class="chat-sub"><i></i> Online · Ask about DR &amp; doctors</div>
+        </div>
+        <button class="chat-close" id="chatClose" aria-label="Close">✕</button>
+    </div>
+
+    <div class="chat-body" id="chatBody"></div>
+
+    <div class="chip-row">
+        <button class="chip" data-q="What is diabetic retinopathy?">What is DR?</button>
+        <button class="chip" data-q="Explain DR levels 0 to 4">DR levels</button>
+        <button class="chip" data-q="Find a retina specialist in Ludhiana">Find a doctor</button>
+        <button class="chip" data-q="How do I use this screening tool?">How to use</button>
+    </div>
+
+    <form class="chat-input-row" id="chatForm" autocomplete="off">
+        <input class="input" id="chatInput" placeholder="Type your question…" maxlength="500">
+        <button class="send-btn" id="chatSend" type="submit" aria-label="Send">➤</button>
+    </form>
+    <div class="chat-note">Not medical advice. Consult an ophthalmologist for diagnosis.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    /*
+        RetinaCare AI - SIH prototype
+
+        This is intentionally kept as one readable HTML file.
+        The current "AI" values are demonstration values. In the final
+        project, this section can be connected to a MATLAB/Python model.
+    */
+
+    const fileInput = document.getElementById("fileInput");
+    const uploadBox = document.getElementById("uploadBox");
+    const uploadContent = document.getElementById("uploadContent");
+    const previewImage = document.getElementById("previewImage");
+    const imageStatus = document.getElementById("imageStatus");
+
+    fileInput.addEventListener("change", function () {
+        if (this.files.length > 0) {
+            loadImage(this.files[0]);
+        }
+    });
+
+    // Drag and drop support
+    ["dragenter", "dragover"].forEach(function (eventName) {
+        uploadBox.addEventListener(eventName, function (event) {
+            event.preventDefault();
+            uploadBox.classList.add("dragging");
+        });
+    });
+
+    ["dragleave", "drop"].forEach(function (eventName) {
+        uploadBox.addEventListener(eventName, function (event) {
+            event.preventDefault();
+            uploadBox.classList.remove("dragging");
+        });
+    });
+
+    uploadBox.addEventListener("drop", function (event) {
+        const files = event.dataTransfer.files;
+
+        if (files.length > 0) {
+            loadImage(files[0]);
+        }
+    });
+
+    /*
+        A browser cannot medically diagnose whether a picture is a fundus photo.
+        So this prototype uses a few visual heuristics:
+        - image must be reasonably large
+        - image should have a landscape/square composition
+        - image should contain enough dark/red/orange pixels
+
+        This deliberately rejects obvious normal photographs, while making
+        it clear that a real clinical-quality classifier must be used later.
+    */
+    function checkIfFundusImage(image, width, height) {
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+
+        const sampleSize = 120;
+        canvas.width = sampleSize;
+        canvas.height = sampleSize;
+
+        context.drawImage(image, 0, 0, sampleSize, sampleSize);
+
+        const pixels = context.getImageData(
+            0,
+            0,
+            sampleSize,
+            sampleSize
+        ).data;
+
+        let darkPixels = 0;
+        let warmPixels = 0;
+
+        for (let i = 0; i < pixels.length; i += 16) {
+            const red = pixels[i];
+            const green = pixels[i + 1];
+            const blue = pixels[i + 2];
+
+            const brightness = (red + green + blue) / 3;
+
+            if (brightness < 75) {
+                darkPixels++;
+            }
+
+            if (
+                red > green * 1.15 &&
+                red > blue * 1.15 &&
+                red > 65
+            ) {
+                warmPixels++;
+            }
+        }
+
+        const totalSamples = pixels.length / 16;
+        const darkRatio = darkPixels / totalSamples;
+        const warmRatio = warmPixels / totalSamples;
+
+        // Fundus images commonly have a dark background with a warm retinal region.
+        const hasEnoughResolution = width >= 500 && height >= 350;
+        const hasReasonableShape = width / height > 0.75 && width / height < 2.1;
+        const hasFundusLikeColors =
+            (darkRatio > 0.08 && warmRatio > 0.08) ||
+            (darkRatio > 0.18 && warmRatio > 0.04);
+
+        return (
+            hasEnoughResolution &&
+            hasReasonableShape &&
+            hasFundusLikeColors
+        );
+    }
+
+    function loadImage(file) {
+        if (!file.type.startsWith("image/")) {
+            showToast("Please select an image file.");
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            const image = new Image();
+
+            image.onload = function () {
+                const isFundus = checkIfFundusImage(
+                    image,
+                    image.naturalWidth,
+                    image.naturalHeight
+                );
+
+                if (!isFundus) {
+                    resetPreviewOnly();
+
+                    document.getElementById("qualityValue").textContent =
+                        "Rejected — not a suitable fundus image";
+
+                    document.getElementById("qualityValue").style.color =
+                        "var(--red)";
+
+                    document.getElementById("reportQuality").textContent =
+                        "Ungradeable / recapture required";
+
+                    showToast(
+                        "Image rejected: it does not look like a suitable fundus photograph."
+                    );
+
+                    return;
+                }
+
+                previewImage.src = event.target.result;
+                previewImage.classList.add("visible");
+                uploadContent.style.display = "none";
+                imageStatus.classList.add("visible");
+
+                document.getElementById("qualityValue").style.color =
+                    "var(--teal)";
+
+                document.getElementById("step1").classList.add("complete");
+                document.getElementById("step2").classList.add("complete");
+
+                showToast("Fundus image accepted. Starting quality assessment...");
+
+                runQualityCheck();
+
+                setTimeout(function () {
+                    simulateAnalysis();
+                }, 900);
+            };
+
+            image.src = event.target.result;
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+    function runQualityCheck() {
+        if (!previewImage.classList.contains("visible")) {
+            showToast("Upload a suitable fundus image first.");
+            return;
+        }
+
+        const qualityScore = 82 + Math.floor(Math.random() * 12);
+
+        document.getElementById("qualityValue").textContent =
+            qualityScore + "% — Gradeable";
+
+        document.getElementById("qualityFill").style.width =
+            qualityScore + "%";
+
+        document.getElementById("focusStatus").textContent = "Good";
+        document.getElementById("illuminationStatus").textContent = "Adequate";
+        document.getElementById("fovStatus").textContent = "Adequate";
+
+        document.getElementById("reportQuality").textContent = "Gradeable";
+
+        document.getElementById("reportTime").textContent =
+            new Date().toLocaleTimeString();
+
+        document.getElementById("step2").classList.add("complete");
+
+        showToast("Image quality assessment completed ✓");
+    }
+
+    function enhanceImage() {
+        if (!previewImage.classList.contains("visible")) {
+            showToast("Upload a fundus image first.");
+            return;
+        }
+
+        previewImage.style.filter =
+            "contrast(1.18) brightness(1.05) saturate(1.12)";
+
+        document.getElementById("qualityFill").style.width = "94%";
+
+        document.getElementById("qualityValue").textContent =
+            "94% — Enhanced & gradeable";
+
+        showToast("Adaptive enhancement applied ✓");
+    }
+
+    function simulateAnalysis() {
+        if (!previewImage.classList.contains("visible")) {
+            showToast("Upload a suitable fundus image first.");
+            return;
+        }
+
+        document.getElementById("step3").classList.add("complete");
+
+        const step4 = document.getElementById("step4");
+
+        step4.classList.add("current");
+
+        showToast("AI is analysing vessels and lesion evidence...");
+
+        setTimeout(function () {
+            step4.classList.remove("current");
+            step4.classList.add("complete");
+
+            document.getElementById("step5").classList.add("current");
+
+            showToast("DR severity estimate generated ✓");
+        }, 1000);
+    }
+
+    function markReviewed() {
+        document.getElementById("step5").classList.remove("current");
+        document.getElementById("step5").classList.add("complete");
+
+        document.getElementById("reviewSuccess").style.display = "block";
+
+        showToast("Clinical review marked complete ✓");
+    }
+
+    function resetPreviewOnly() {
+        previewImage.src = "";
+        previewImage.classList.remove("visible");
+        previewImage.style.filter = "";
+        uploadContent.style.display = "block";
+        imageStatus.classList.remove("visible");
+    }
+
+    function resetDemo() {
+        resetPreviewOnly();
+
+        fileInput.value = "";
+
+        document.getElementById("qualityValue").textContent =
+            "87% — Gradeable";
+
+        document.getElementById("qualityValue").style.color =
+            "var(--teal)";
+
+        document.getElementById("qualityFill").style.width = "87%";
+
+        document.getElementById("reportQuality").textContent =
+            "Gradeable";
+
+        document.getElementById("reportTime").textContent = "Ready";
+
+        document.getElementById("reviewSuccess").style.display = "none";
+
+        document.querySelectorAll(".pipeline-step").forEach(function (step) {
+            step.classList.remove("current");
+        });
+
+        document.getElementById("step3").classList.add("current");
+
+        showToast("Prototype reset.");
+    }
+
+    function showScreening() {
+        document.getElementById("screeningPage").classList.remove("hidden");
+        document.getElementById("dashboardPage").classList.remove("visible");
+
+        document.getElementById("screeningNav").classList.add("active");
+        document.getElementById("dashboardNav").classList.remove("active");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showDashboard() {
+        document.getElementById("screeningPage").classList.add("hidden");
+        document.getElementById("dashboardPage").classList.add("visible");
+
+        document.getElementById("screeningNav").classList.remove("active");
+        document.getElementById("dashboardNav").classList.add("active");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToReport() {
+        showScreening();
+
+        setTimeout(function () {
+            document.getElementById("reportSection").scrollIntoView({
+                behavior: "smooth"
+            });
+        }, 100);
+    }
+
+    function goToReview() {
+        showScreening();
+
+        setTimeout(function () {
+            document.getElementById("reviewSection").scrollIntoView({
+                behavior: "smooth"
+            });
+        }, 100);
+    }
+
+    let toastTimer;
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(function () {
+            toast.classList.remove("show");
+        }, 2600);
+    }
+</script>
+
+<!-- New features: doctors, patients, chatbot (must come after the script above) -->
+<script src="extras.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "p1",
+    "name": "Ramesh Kumar",
+    "age": 58,
+    "gender": "Male",
+    "phone": "9876500001",
+    "village": "Doraha",
+    "diabetesYears": 12,
+    "hba1c": 8.4,
+    "drLevel": 2,
+    "status": "Referred",
+    "doctorId": "d1",
+    "notes": "Blurred vision in left eye for 2 months."
+  },
+  {
+    "id": "p2",
+    "name": "Sukhwinder Kaur",
+    "age": 49,
+    "gender": "Female",
+    "phone": "9876500002",
+    "village": "Khanna",
+    "diabetesYears": 6,
+    "hba1c": 7.1,
+    "drLevel": 0,
+    "status": "Screened",
+    "doctorId": "",
+    "notes": "No symptoms. Annual rescreen advised."
+  },
+  {
+    "id": "p3",
+    "name": "Mohan Lal",
+    "age": 63,
+    "gender": "Male",
+    "phone": "9876500003",
+    "village": "Samrala",
+    "diabetesYears": 18,
+    "hba1c": 9.2,
+    "drLevel": 3,
+    "status": "Pending review",
+    "doctorId": "",
+    "notes": "Floaters reported. Urgent referral recommended."
+  }
+]
